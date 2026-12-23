@@ -1,0 +1,3 @@
+[tool.pytest.ini_options]
+# Lets the tests import tagger/ without installing it.
+pythonpath = ["."]
