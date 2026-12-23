@@ -86,8 +86,10 @@ def vectorizer(ngrams=(1, 2), min_df=2, max_features=60_000) -> TfidfVectorizer:
                            max_features=max_features, sublinear_tf=True, dtype=np.float32)
 
 
-def run(rows: list[dict], n_tags: int, out_dir: Path | None = None, C: float = 4.0) -> dict:
+def run(rows: list[dict], n_tags: int, out_dir: Path | None = None, Cs=(1.0, 2.0, 4.0)) -> dict:
+    total = len(rows)
     rows = dedupe(rows)
+    unique = len(rows)
     tags = top_tags(rows, n_tags)
     keep = set(tags)
     for r in rows:
@@ -105,7 +107,9 @@ def run(rows: list[dict], n_tags: int, out_dir: Path | None = None, C: float = 4
     X["val"], X["test"] = vec.transform(docs["val"]), vec.transform(docs["test"])
 
     report = {
-        "questions_after_dedupe": len(rows),
+        "questions": total,
+        "duplicates_removed": total - unique,
+        "questions_used": len(rows),
         "tags_used": len(tags),
         "questions_with_a_kept_tag": round(covered, 4),
         "train": len(train), "val": len(val), "test": len(test),
@@ -123,13 +127,24 @@ def run(rows: list[dict], n_tags: int, out_dir: Path | None = None, C: float = 4
     sgd.fit(X["train"], y["train"])
     report["models"]["2020 setup: SGD, L1, threshold 0.5"] = scores(y["test"], sgd.predict(X["test"]))
 
-    # The model: logistic regression per tag, threshold tuned on validation.
-    clf = OneVsRestClassifier(LogisticRegression(C=C, solver="liblinear", max_iter=1000), n_jobs=-1)
-    clf.fit(X["train"], y["train"])
-    threshold = best_threshold(clf.predict_proba(X["val"]), y["val"])
+    # The model: L1 logistic regression per tag. L1 zeroes most weights, which
+    # keeps the browser model small (~0.5 MB instead of ~100 MB for L2) and
+    # scored slightly better too. C and the threshold are picked on the
+    # validation slice; the test slice is only used for the final numbers.
+    best = None
+    for c in Cs:
+        clf = OneVsRestClassifier(LogisticRegression(C=c, penalty="l1", solver="liblinear", max_iter=1000), n_jobs=-1)
+        clf.fit(X["train"], y["train"])
+        proba = clf.predict_proba(X["val"])
+        th = best_threshold(proba, y["val"])
+        f = f1_score(y["val"], decide(proba, th), average="micro", zero_division=0)
+        if best is None or f > best[0]:
+            best = (f, c, th, clf)
+    _, C, threshold, clf = best
     report["models"]["logistic regression, tuned threshold"] = {
         **scores(y["test"], decide(clf.predict_proba(X["test"]), threshold)),
         "threshold": threshold,
+        "C": C,
     }
 
     if out_dir:

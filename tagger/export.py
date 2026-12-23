@@ -17,8 +17,11 @@ from . import text
 
 
 def to_json(vec, clf, tags, threshold, extra: dict | None = None, digits: int = 5) -> dict:
-    vocab = vec.get_feature_names_out().tolist()
     coef = np.vstack([e.coef_.ravel() for e in clf.estimators_])
+    # The full vocabulary ships even though L1 leaves most terms with no
+    # weight: every term still counts toward the vector's length (TF-IDF is
+    # L2-normalised), so dropping them would change the probabilities.
+    vocab = vec.get_feature_names_out().tolist()
     intercept = [float(e.intercept_[0]) for e in clf.estimators_]
     weights = []
     for row in coef:
