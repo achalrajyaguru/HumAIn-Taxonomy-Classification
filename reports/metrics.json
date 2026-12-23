@@ -1,0 +1,37 @@
+{
+  "questions": 36775,
+  "duplicates_removed": 3,
+  "questions_used": 35246,
+  "tags_used": 100,
+  "questions_with_a_kept_tag": 0.9585,
+  "train": 24673,
+  "val": 3524,
+  "test": 7049,
+  "avg_tags_per_question": 2.605,
+  "models": {
+    "baseline: most common tag": {
+      "micro_f1": 0.1826,
+      "micro_precision": 0.3291,
+      "micro_recall": 0.1263,
+      "macro_f1": 0.005,
+      "exact_match": 0.025
+    },
+    "2020 setup: SGD, L1, threshold 0.5": {
+      "micro_f1": 0.486,
+      "micro_precision": 0.66,
+      "micro_recall": 0.3847,
+      "macro_f1": 0.4436,
+      "exact_match": 0.1156
+    },
+    "logistic regression, tuned threshold": {
+      "micro_f1": 0.5383,
+      "micro_precision": 0.5404,
+      "micro_recall": 0.5362,
+      "macro_f1": 0.4953,
+      "exact_match": 0.0952,
+      "threshold": 0.275,
+      "C": 2.0
+    }
+  },
+  "site": "datascience.stackexchange.com"
+}
