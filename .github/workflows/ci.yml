@@ -21,3 +21,11 @@ jobs:
       - run: pip install -r requirements.txt pytest
       # Tests use made-up posts, so CI never downloads the Stack Exchange dump.
       - run: pytest -q
+      - name: The committed demo model loads and predicts
+        run: |
+          node -e "
+          const t = require('./site/tagger.js').create(require('./site/model.json'));
+          const r = t.predict('Train a neural network in Keras', 'My validation loss does not go down');
+          console.log(r.tags.map(x => x.tag + ' ' + x.p.toFixed(2)).join(', '));
+          if (!r.tags.some(x => x.tag === 'keras')) process.exit(1);
+          "

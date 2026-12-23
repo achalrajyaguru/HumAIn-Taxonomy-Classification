@@ -83,8 +83,15 @@
         return { tag, p: 1 / (1 + Math.exp(-z)), because: contributions.filter((c) => c[1] > 0).slice(0, 3).map((c) => c[0]) }
       })
       scored.sort((a, b) => b.p - a.p)
-      // Same rule as tagger.train.decide: above the threshold, and always the top one.
-      const chosen = scored.filter((s, i) => i === 0 || s.p >= model.threshold)
+      // Same rule as tagger.train.decide: the top tag, plus any above the threshold, up to max_tags.
+      const chosen = scored.filter((s, i) => i === 0 || (s.p >= model.threshold && i < model.max_tags))
+      // Show the words as typed ("keras"), not as stems ("kera").
+      const shown = new Map()
+      for (const w of unescape(String(title) + ' ' + String(body)).toLowerCase().match(TOKEN) || []) {
+        const st = stem(w)
+        if (!shown.has(st)) shown.set(st, w)
+      }
+      for (const s of scored) s.because = s.because.map((term) => term.split(' ').map((st) => shown.get(st) || st).join(' '))
       return { tags: chosen, ranked: scored, known: x.size }
     }
 

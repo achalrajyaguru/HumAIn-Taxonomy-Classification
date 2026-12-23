@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from . import text
+from .train import MAX_TAGS
 
 
 def to_json(vec, clf, tags, threshold, extra: dict | None = None, digits: int = 5) -> dict:
@@ -31,6 +32,7 @@ def to_json(vec, clf, tags, threshold, extra: dict | None = None, digits: int = 
         "format": 1,
         "tags": tags,
         "threshold": threshold,
+        "max_tags": MAX_TAGS,
         "title_weight": text.TITLE_WEIGHT,
         "keep_short": sorted(text.KEEP_SHORT),
         "stop_words": sorted(text.STOP_WORDS),

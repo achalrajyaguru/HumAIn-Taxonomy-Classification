@@ -67,11 +67,15 @@ def scores(y_true, y_pred) -> dict:
     }
 
 
+MAX_TAGS = 5  # Stack Exchange allows at most five tags per question
+
+
 def decide(proba: np.ndarray, threshold: float) -> np.ndarray:
-    """Tags above the threshold, and always at least the single best tag."""
-    pred = (proba >= threshold).astype(int)
-    pred[np.arange(len(proba)), proba.argmax(axis=1)] = 1
-    return pred
+    """Tags above the threshold, at least the best one, at most MAX_TAGS."""
+    order = np.argsort(-proba, axis=1, kind="stable")
+    ranks = np.empty_like(order)
+    np.put_along_axis(ranks, order, np.arange(proba.shape[1])[None, :].repeat(len(proba), 0), axis=1)
+    return ((ranks == 0) | ((proba >= threshold) & (ranks < MAX_TAGS))).astype(int)
 
 
 def best_threshold(proba, y) -> float:

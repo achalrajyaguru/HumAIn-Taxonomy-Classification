@@ -21,3 +21,11 @@ def test_end_to_end_beats_the_baseline(posts_xml):
     assert model["micro_f1"] > models["baseline: most common tag"]["micro_f1"] + 0.3
     assert model["micro_f1"] > 0.8
     assert 0.05 <= model["threshold"] <= 0.65
+
+
+def test_decide_keeps_one_to_five_tags():
+    import numpy as np
+    proba = np.array([[0.1, 0.2, 0.05, 0, 0, 0, 0], [0.9, 0.8, 0.7, 0.6, 0.55, 0.5, 0.45]])
+    pred = train.decide(proba, threshold=0.3)
+    assert pred[0].tolist() == [0, 1, 0, 0, 0, 0, 0]  # nothing passes, best one kept
+    assert pred[1].sum() == 5 and pred[1][:5].all()
