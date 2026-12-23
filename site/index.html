@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taxonomy Classification: tag a question</title>
+  <meta name="description" content="Paste a data science question and see which Stack Exchange tags a TF-IDF + logistic regression model files it under. Runs in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <p class="kicker">Taxonomy Classification</p>
+    <h1>File a question under the right tags.</h1>
+    <p class="lede">
+      Type or paste a data science question. A model trained on <span data-n="train">thousands of</span> real questions from
+      <a href="https://datascience.stackexchange.com">Data Science Stack Exchange</a> suggests its tags, the way a cataloguer
+      assigns subject headings. It runs entirely in your browser.
+    </p>
+  </header>
+
+  <main class="desk">
+    <form class="card question" id="form" autocomplete="off">
+      <div class="card-head">
+        <span class="call" aria-hidden="true">Q</span>
+        <label for="title">Title</label>
+      </div>
+      <input id="title" name="title" placeholder="How do I stop my neural network from overfitting?" maxlength="300">
+      <label for="body" class="body-label">Question</label>
+      <textarea id="body" name="body" rows="9" placeholder="Describe the problem. Code blocks are ignored, like in the original project."></textarea>
+      <span class="hole" aria-hidden="true"></span>
+    </form>
+
+    <section class="card result" aria-labelledby="result-title" aria-live="polite">
+      <div class="card-head">
+        <h2 id="result-title">Subject headings</h2>
+        <span class="status" id="status">Loading model…</span>
+      </div>
+      <ol class="tracings" id="tags"></ol>
+      <p class="empty" id="empty">Start typing and the tags appear here.</p>
+      <div class="actual" id="actual" hidden></div>
+      <details class="others" id="others-wrap" hidden>
+        <summary>Also considered</summary>
+        <ul id="others"></ul>
+      </details>
+      <span class="hole" aria-hidden="true"></span>
+    </section>
+  </main>
+
+  <section class="drawer" aria-labelledby="drawer-title">
+    <h2 id="drawer-title">Try a question from the drawer</h2>
+    <p class="note">Real questions held out from training. The model never saw them; their actual tags show up after you pick one.</p>
+    <div class="tabs" id="examples"></div>
+  </section>
+
+  <section class="report" aria-labelledby="report-title">
+    <h2 id="report-title">How well does it file?</h2>
+    <p class="note" id="report-note">Scores on held-out questions. Micro-F1 balances getting tags right against missing them.</p>
+    <div class="table-wrap">
+      <table id="scores">
+        <thead><tr><th scope="col">Model</th><th scope="col">Micro-F1</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">All tags exactly right</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">
+      The 2020 version of this project reported "more than 94% accuracy". Its notebook doesn't support that: the best run scored a
+      micro-F1 of 0.49. These numbers come from a cleaner setup (duplicates removed before splitting, a tuned threshold) and are
+      checked against simple baselines. <a href="https://github.com/achalrajyaguru/HumAIn-Taxonomy-Classification">Code and write-up on GitHub</a>.
+    </p>
+  </section>
+
+  <footer class="foot">
+    <p>Questions and tags from the <a href="https://archive.org/details/stackexchange">Stack Exchange data dump</a>, licensed
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Example questions link to their originals.
+      Built by Achal Rajyaguru.</p>
+  </footer>
+
+  <script src="vendor/snowball-english.js"></script>
+  <script src="tagger.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
