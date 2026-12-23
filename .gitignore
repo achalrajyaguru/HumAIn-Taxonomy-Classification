@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Downloaded Stack Exchange dumps and processed data
+data/
+# Trained models (the browser demo's exported model is committed under site/)
+models/
+*.pkl
+*.joblib
+.DS_Store
