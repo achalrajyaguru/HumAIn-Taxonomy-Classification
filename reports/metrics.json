@@ -24,11 +24,11 @@
       "exact_match": 0.1156
     },
     "logistic regression, tuned threshold": {
-      "micro_f1": 0.5383,
-      "micro_precision": 0.5404,
-      "micro_recall": 0.5362,
+      "micro_f1": 0.5384,
+      "micro_precision": 0.5442,
+      "micro_recall": 0.5328,
       "macro_f1": 0.4953,
-      "exact_match": 0.0952,
+      "exact_match": 0.0953,
       "threshold": 0.275,
       "C": 2.0
     }
