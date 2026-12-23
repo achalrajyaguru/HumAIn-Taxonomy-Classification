@@ -1,0 +1,4 @@
+# What the pipeline actually imports. (The 2020 file was a full Anaconda dump.)
+scikit-learn==1.6.1
+numpy>=2.0,<2.3
+snowballstemmer==2.2.0
